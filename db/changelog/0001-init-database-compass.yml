@@ -1,0 +1,315 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-users
+      author: chatgpt
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: username
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: password_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+  - changeSet:
+      id: create-storages
+      author: chatgpt
+      changes:
+        - createTable:
+            tableName: storages
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_storages_user
+                    references: users(id)
+                    deleteCascade: true
+              - column:
+                  name: name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: base_path
+                  type: VARCHAR(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: config
+                  type: JSONB
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+        - createIndex:
+            tableName: storages
+            indexName: idx_storages_user_id
+            columns:
+              - column:
+                  name: user_id
+
+  - changeSet:
+      id: create-files
+      author: chatgpt
+      changes:
+        - createTable:
+            tableName: files
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: owner_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_files_owner
+                    references: users(id)
+                    deleteCascade: true
+
+              - column:
+                  name: storage_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_files_storage
+                    references: storages(id)
+                    deleteCascade: true
+
+              - column:
+                  name: parent_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_files_parent
+                    references: files(id)
+                    deleteCascade: false
+
+              - column:
+                  name: filename
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: size
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: mime_type
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: file_path
+                  type: VARCHAR(500)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+              - column:
+                  name: modified_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_owner
+            columns:
+              - column:
+                  name: owner_id
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_storage
+            columns:
+              - column:
+                  name: storage_id
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_parent
+            columns:
+              - column:
+                  name: parent_id
+
+        - addUniqueConstraint:
+            tableName: files
+            columnNames: owner_id, parent_id, filename
+            constraintName: uniq_file_name_per_folder
+
+  - changeSet:
+      id: create-file-shares
+      author: chatgpt
+      changes:
+        - createTable:
+            tableName: file_shares
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: file_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_shares_file
+                    references: files(id)
+                    deleteCascade: true
+
+              - column:
+                  name: shared_with_user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_shares_user
+                    references: users(id)
+                    deleteCascade: true
+
+              - column:
+                  name: access_level
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+        - createIndex:
+            indexName: idx_shares_file
+            tableName: file_shares
+            columns:
+              - column:
+                  name: file_id
+
+        - createIndex:
+            indexName: idx_shares_user
+            tableName: file_shares
+            columns:
+              - column:
+                  name: shared_with_user_id
+
+        - addUniqueConstraint:
+            tableName: file_shares
+            constraintName: uniq_file_user_access
+            columnNames: file_id, shared_with_user_id
+
+  - changeSet:
+      id: create-events
+      author: chatgpt
+      changes:
+        - createTable:
+            tableName: events
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_events_user
+                    references: users(id)
+                    deleteCascade: true
+
+              - column:
+                  name: file_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_events_file
+                    references: files(id)
+                    deleteCascade: false
+
+              - column:
+                  name: event_type
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: details
+                  type: JSONB
+                  constraints:
+                    nullable: true
+
+              - column:
+                  name: occurred_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+        - createIndex:
+            tableName: events
+            indexName: idx_events_user
+            columns:
+              - column:
+                  name: user_id
+
+        - createIndex:
+            tableName: events
+            indexName: idx_events_file
+            columns:
+              - column:
+                  name: file_id

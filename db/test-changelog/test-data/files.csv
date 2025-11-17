@@ -1,0 +1,4 @@
+id,owner_id,storage_id,filename,size,mime_type,file_path,created_at,modified_at
+1,1,1,"photo.jpg",204800,"image/jpeg","/data/test_user/photo.jpg",'2025-01-02 10:00:00+00','2025-01-02 10:00:00+00'
+2,1,1,"video.mp4",104857600,"video/mp4","/data/test_user/video.mp4",'2025-01-03 09:00:00+00','2025-01-03 09:00:00+00'
+3,2,2,"doc.pdf",102400,"application/pdf","/data/demo_user/doc.pdf",'2025-01-04 12:00:00+00','2025-01-04 12:00:00+00'

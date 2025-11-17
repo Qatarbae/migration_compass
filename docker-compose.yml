@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: pet_project_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pet_user
+      POSTGRES_PASSWORD: pet_password
+      POSTGRES_DB: pet_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - pet-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pet_user -d pet_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  liquibase:
+    image: liquibase/liquibase:4.28
+    container_name: pet_project_liquibase
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /db
+    volumes:
+      - ./db:/db
+    command: >
+      --url=jdbc:postgresql://db:5432/pet_db
+      --username=pet_user
+      --password=pet_password
+      --changeLogFile=master-changelog.yml
+      --logLevel=info
+      update
+    networks:
+      - pet-net
+
+networks:
+  pet-net:
+    driver: bridge
+
+volumes:
+  pg_data:

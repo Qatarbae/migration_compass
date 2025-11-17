@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: changelog/0001-init-database-compass.yml
+  - include:
+      file: test-changelog/0001-test-data.yml
+      relativeToChangelogFile: true
+      context: test-data

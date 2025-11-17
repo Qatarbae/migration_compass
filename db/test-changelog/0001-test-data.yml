@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: load-test-users
+      author: chatgpt
+      changes:
+        - loadData:
+            tableName: users
+            file: test-data/users.csv
+            separator: ","
+            relativeToChangelogFile: true
+            quotingStrategy: LEGACY
+
+  - changeSet:
+      id: load-storages
+      author: chatgpt
+      changes:
+        - loadData:
+            tableName: storages
+            file: test-data/storages.csv
+            separator: ","
+            relativeToChangelogFile: true
+            quotingStrategy: LEGACY
+
+  - changeSet:
+      id: load-files
+      author: chatgpt
+      changes:
+        - loadData:
+            tableName: files
+            file: test-data/files.csv
+            separator: ","
+            relativeToChangelogFile: true
+            quotingStrategy: LEGACY
+
+  - changeSet:
+      id: load-file-shares
+      author: chatgpt
+      changes:
+        - loadData:
+            tableName: file_shares
+            file: test-data/file_shares.csv
+            separator: ","
+            relativeToChangelogFile: true
+            quotingStrategy: LEGACY
+
+  - changeSet:
+      id: load-events
+      author: chatgpt
+      changes:
+        - loadData:
+            tableName: events
+            file: test-data/events.csv
+            separator: ","
+            relativeToChangelogFile: true
+            quotingStrategy: LEGACY
